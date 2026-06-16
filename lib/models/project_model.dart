@@ -13,6 +13,10 @@ class ProjectModel {
   final List<Color> gradient;
   final ProjectType type;
   final bool isPopular;
+  final String rating;
+  final String size;
+  final String downloads;
+  final List<String>? screenshots;
 
   ProjectModel({
     required this.title,
@@ -25,13 +29,17 @@ class ProjectModel {
     required this.gradient,
     required this.type,
     this.isPopular = false,
+    this.rating = '4.8',
+    this.size = '12 MB',
+    this.downloads = '10K+',
+    this.screenshots,
   });
 }
 
 final List<ProjectModel> projects = [
   ProjectModel(
     title: 'তালিমুল কুরআন কায়দা',
-    description: 'সহজ পদ্ধতিতে কুরআন শেখার ডিজিটাল কায়দা অ্যাপ।',
+    description: 'সহজ পদ্ধতিতে কুরআন শেখার ডিজিটাল কায়দা অ্যাপ। এতে রয়েছে আরবী হরফ পরিচয়, মাখরাজ, তাজবীদ এবং অনুশীলনের জন্য বিভিন্ন সূরা। এটি একটি অফলাইন অ্যাপ যা আপনাকে সঠিক উচ্চারণে কুরআন শিখতে সাহায্য করবে।',
     tag: 'Flutter, Education',
     liveUrl: '#',
     githubUrl: 'https://github.com/dev-abdurrahman',
@@ -40,6 +48,9 @@ final List<ProjectModel> projects = [
     gradient: [const Color(0xFF1B5E20), const Color(0xFF4CAF50)],
     type: ProjectType.app,
     isPopular: true,
+    rating: '4.9',
+    size: '41 MB',
+    downloads: '5K+',
   ),
   ProjectModel(
     title: 'LuxeCart',
@@ -60,6 +71,9 @@ final List<ProjectModel> projects = [
     gradient: [const Color(0xFF006064), const Color(0xFF0097A7)],
     type: ProjectType.app,
     isPopular: true,
+    rating: '4.7',
+    size: '15 MB',
+    downloads: '1K+',
   ),
   ProjectModel(
     title: 'EduLearn',
@@ -80,6 +94,9 @@ final List<ProjectModel> projects = [
     gradient: [const Color(0xFFE65100), const Color(0xFFFF6F00)],
     type: ProjectType.app,
     isPopular: true,
+    rating: '4.6',
+    size: '8 MB',
+    downloads: '500+',
   ),
   ProjectModel(
     title: 'EstateFlow',
@@ -100,5 +117,8 @@ final List<ProjectModel> projects = [
     gradient: [const Color(0xFF880E4F), const Color(0xFF4A148C)],
     type: ProjectType.app,
     isPopular: false,
+    rating: '4.5',
+    size: '22 MB',
+    downloads: '2K+',
   ),
 ];
