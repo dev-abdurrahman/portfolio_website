@@ -5,7 +5,7 @@ import 'package:portfolio_website/models/project_model.dart';
 import 'package:portfolio_website/pages/my_apps_page.dart';
 
 void main() {
-  testWidgets('Portfolio app renders hero and AI Money Manager',
+  testWidgets('Portfolio app renders hero and AI Money Manager on desktop',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1.0;
@@ -16,6 +16,7 @@ void main() {
 
     expect(find.text('Abdur Rahman'), findsWidgets);
     expect(find.text('AI Money Manager'), findsOneWidget);
+    expect(find.text('Get APK'), findsWidgets);
     expect(
       projects.any(
         (p) => p.title == 'AI Money Manager' && p.hasApk,
@@ -23,7 +24,21 @@ void main() {
       isTrue,
     );
 
-    // Unmount widget tree and flush VisibilityDetector's 500ms timer.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('Portfolio app renders cleanly on mobile width',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(const MyApp());
+    await tester.pump(const Duration(seconds: 2));
+
+    expect(find.text('AI Money Manager'), findsOneWidget);
+
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));
   });

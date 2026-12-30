@@ -228,6 +228,7 @@ class Footer extends StatelessWidget {
                 true,
               ),
             ),
+            const SizedBox(width: 16),
             Expanded(
               child: _linksSection(
                 'Offerings',
@@ -318,15 +319,19 @@ class _FooterLinkState extends State<_FooterLink> {
                 if (_isHovered && !widget.isCentered)
                   const Icon(Icons.arrow_right,
                       color: AppTheme.primaryAccent, size: 16),
-                Text(
-                  widget.label,
-                  style: TextStyle(
-                    color: _isHovered
-                        ? AppTheme.primaryAccent
-                        : AppTheme.textMuted,
-                    fontSize: 15,
-                    fontWeight:
-                        _isHovered ? FontWeight.w600 : FontWeight.w400,
+                Flexible(
+                  child: Text(
+                    widget.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: _isHovered
+                          ? AppTheme.primaryAccent
+                          : AppTheme.textMuted,
+                      fontSize: 15,
+                      fontWeight:
+                          _isHovered ? FontWeight.w600 : FontWeight.w400,
+                    ),
                   ),
                 ),
               ],

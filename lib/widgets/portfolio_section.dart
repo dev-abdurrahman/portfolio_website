@@ -17,7 +17,9 @@ class _PortfolioSectionState extends State<PortfolioSection> {
 
   @override
   Widget build(BuildContext context) {
-    final bool isMobile = MediaQuery.of(context).size.width < 900;
+    final double width = MediaQuery.of(context).size.width;
+    final bool isMobile = width < 900;
+    final int columns = width >= 1180 ? 3 : (width >= 900 ? 2 : 1);
 
     final List<ProjectModel> filteredProjects = projects.where((p) {
       if (p.type == ProjectType.app && !p.isPopular) return false;
@@ -29,7 +31,7 @@ class _PortfolioSectionState extends State<PortfolioSection> {
 
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 20 : 100,
+        horizontal: isMobile ? 20 : 80,
         vertical: isMobile ? 60 : 100,
       ),
       child: Column(
@@ -44,49 +46,46 @@ class _PortfolioSectionState extends State<PortfolioSection> {
             ),
           ),
           const SizedBox(height: 15),
-          Text('My Portfolio',
-              style:
-                  AppTheme.headingStyle.copyWith(fontSize: isMobile ? 32 : 48)),
-          const SizedBox(height: 45),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 8,
-            runSpacing: 8,
-            children: ['All', 'Websites', 'Apps']
-                .map((filter) => _filterTab(filter, isMobile))
-                .toList(),
+          Text(
+            'My Portfolio',
+            style: AppTheme.headingStyle.copyWith(fontSize: isMobile ? 32 : 48),
           ),
-          const SizedBox(height: 50),
-          if (isMobile)
+          const SizedBox(height: 36),
+          Container(
+            padding: const EdgeInsets.all(5),
+            decoration: BoxDecoration(
+              color: const Color(0xFF14151A),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: Colors.white.withOpacity(0.08)),
+            ),
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 6,
+              runSpacing: 6,
+              children: ['All', 'Websites', 'Apps']
+                  .map((filter) => _filterTab(filter, isMobile))
+                  .toList(),
+            ),
+          ),
+          const SizedBox(height: 48),
+          if (columns == 1)
             Column(
               children: filteredProjects.asMap().entries.map((entry) {
                 return Padding(
                   padding: EdgeInsets.only(
-                    bottom: entry.key < filteredProjects.length - 1 ? 24 : 0,
+                    bottom: entry.key < filteredProjects.length - 1 ? 22 : 0,
                   ),
-                  child: ProjectCard(project: entry.value),
+                  child: ProjectCard(
+                    project: entry.value,
+                    stretchFooter: false,
+                  ),
                 );
               }).toList(),
             )
           else
-            LayoutBuilder(
-              builder: (context, constraints) {
-                const double spacing = 30;
-                final double cardWidth = (constraints.maxWidth - spacing) / 2;
-                return Wrap(
-                  spacing: spacing,
-                  runSpacing: spacing,
-                  children: filteredProjects.map((project) {
-                    return SizedBox(
-                      width: cardWidth,
-                      child: ProjectCard(project: project),
-                    );
-                  }).toList(),
-                );
-              },
-            ),
+            _buildGridRows(filteredProjects, columns),
           if (widget.onOpenMyApps != null) ...[
-            const SizedBox(height: 45),
+            const SizedBox(height: 48),
             OutlinedButton.icon(
               onPressed: widget.onOpenMyApps,
               icon: const Icon(Icons.shop_two_outlined,
@@ -94,23 +93,63 @@ class _PortfolioSectionState extends State<PortfolioSection> {
               label: const Text(
                 'Browse All Apps & Download APKs',
                 style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15),
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                ),
               ),
               style: OutlinedButton.styleFrom(
                 side: BorderSide(
-                    color: AppTheme.primaryAccent.withOpacity(0.6), width: 1.5),
+                  color: AppTheme.primaryAccent.withOpacity(0.55),
+                  width: 1.5,
+                ),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 28, vertical: 18),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             ),
           ],
         ],
       ),
     );
+  }
+
+  Widget _buildGridRows(List<ProjectModel> items, int columns) {
+    final List<Widget> rows = [];
+    for (int i = 0; i < items.length; i += columns) {
+      final List<Widget> rowChildren = [];
+      for (int c = 0; c < columns; c++) {
+        if (c > 0) rowChildren.add(const SizedBox(width: 24));
+        if (i + c < items.length) {
+          rowChildren.add(
+            Expanded(
+              child: ProjectCard(
+                project: items[i + c],
+                stretchFooter: true,
+              ),
+            ),
+          );
+        } else {
+          rowChildren.add(const Expanded(child: SizedBox.shrink()));
+        }
+      }
+      rows.add(
+        Padding(
+          padding: EdgeInsets.only(
+            bottom: i + columns < items.length ? 24 : 0,
+          ),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: rowChildren,
+            ),
+          ),
+        ),
+      );
+    }
+    return Column(children: rows);
   }
 
   Widget _filterTab(String label, bool isMobile) {
@@ -153,29 +192,27 @@ class _HoverableTabState extends State<_HoverableTab> {
       child: GestureDetector(
         onTap: widget.onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 250),
+          duration: const Duration(milliseconds: 220),
           padding: EdgeInsets.symmetric(
-              horizontal: widget.isMobile ? 20 : 30, vertical: 12),
+            horizontal: widget.isMobile ? 18 : 26,
+            vertical: 10,
+          ),
           decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: widget.isActive
-                    ? AppTheme.primaryAccent
-                    : (_isHovered
-                        ? AppTheme.primaryAccent.withOpacity(0.5)
-                        : Colors.transparent),
-                width: 2,
-              ),
-            ),
+            color: widget.isActive
+                ? AppTheme.primaryAccent
+                : (_isHovered
+                    ? Colors.white.withOpacity(0.05)
+                    : Colors.transparent),
+            borderRadius: BorderRadius.circular(10),
           ),
           child: Text(
             widget.label,
             style: TextStyle(
               color: widget.isActive
-                  ? AppTheme.primaryAccent
+                  ? Colors.black
                   : (_isHovered ? Colors.white : Colors.white60),
               fontWeight: widget.isActive ? FontWeight.bold : FontWeight.w500,
-              fontSize: 16,
+              fontSize: 14.5,
             ),
           ),
         ),
