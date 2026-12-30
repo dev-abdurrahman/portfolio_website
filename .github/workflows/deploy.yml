@@ -4,30 +4,37 @@ on:
   push:
     branches:
       - master
+  workflow_dispatch:
 
 permissions:
-  contents: write # এটি GitHub-কে ফাইল রাইট করার পারমিশন দিবে
+  contents: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Install Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
+          cache: true
 
       - name: Get Dependencies
         run: flutter pub get
+
+      - name: Analyze & Test
+        run: |
+          flutter analyze --no-fatal-infos
+          flutter test
 
       - name: Build Web
         run: flutter build web --release --base-href "/portfolio_website/"
 
       - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v3
+        uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./build/web

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../theme/app_theme.dart';
-import 'package:url_launcher/url_launcher.dart';
+import '../utils/url_helper.dart';
 
 class ContactSection extends StatefulWidget {
   const ContactSection({super.key});
@@ -12,19 +12,53 @@ class ContactSection extends StatefulWidget {
 
 class _ContactSectionState extends State<ContactSection> {
   final _formKey = GlobalKey<FormState>();
+  final _nameController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _messageController = TextEditingController();
   String _projectType = 'Website';
   bool _isSubmitHovered = false;
 
-  Future<void> _launchUrl(String url) async {
-    final Uri uri = Uri.parse(url);
-    if (!await launchUrl(uri)) {
-      throw Exception('Could not launch $url');
-    }
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    _messageController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submitForm() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    final subject = Uri.encodeComponent(
+      'Portfolio Inquiry ($_projectType) from ${_nameController.text.trim()}',
+    );
+    final body = Uri.encodeComponent(
+      'Name: ${_nameController.text.trim()}\n'
+      'Email: ${_emailController.text.trim()}\n'
+      'Project Type: $_projectType\n\n'
+      'Message:\n${_messageController.text.trim()}',
+    );
+
+    final mailtoUri =
+        'mailto:abdurrahmansadik02@gmail.com?subject=$subject&body=$body';
+
+    final opened = await launchAppUrl(mailtoUri, context: context);
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          opened
+              ? 'Opening your email app to send the message...'
+              : 'Email: abdurrahmansadik02@gmail.com বা WhatsApp-এ সরাসরি মেসেজ করুন।',
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    bool isMobile = MediaQuery.of(context).size.width < 900;
+    final bool isMobile = MediaQuery.of(context).size.width < 900;
 
     return Container(
       padding: EdgeInsets.symmetric(
@@ -44,13 +78,14 @@ class _ContactSectionState extends State<ContactSection> {
           ),
           const SizedBox(height: 15),
           Text('Contact Me',
-              style: AppTheme.headingStyle.copyWith(fontSize: isMobile ? 32 : 48)),
-          const SizedBox(height: 80),
+              style:
+                  AppTheme.headingStyle.copyWith(fontSize: isMobile ? 32 : 48)),
+          const SizedBox(height: 60),
           isMobile
               ? Column(
                   children: [
                     _buildContactInfo(isMobile),
-                    const SizedBox(height: 80),
+                    const SizedBox(height: 55),
                     _buildContactForm(),
                   ],
                 )
@@ -69,10 +104,12 @@ class _ContactSectionState extends State<ContactSection> {
 
   Widget _buildContactInfo(bool isMobile) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment:
+          isMobile ? CrossAxisAlignment.center : CrossAxisAlignment.start,
       children: [
         Text(
           'Have a project in mind?',
+          textAlign: isMobile ? TextAlign.center : TextAlign.start,
           style: TextStyle(
             fontSize: isMobile ? 26 : 32,
             fontWeight: FontWeight.bold,
@@ -80,21 +117,24 @@ class _ContactSectionState extends State<ContactSection> {
             height: 1.2,
           ),
         ),
-        const SizedBox(height: 25),
+        const SizedBox(height: 20),
         Text(
           'I am available for freelance work and full-time opportunities. Reach out to me and let\'s build something amazing together.',
-          textAlign: isMobile ? TextAlign.center : TextAlign.justify,
+          textAlign: isMobile ? TextAlign.center : TextAlign.start,
           style: TextStyle(
             color: Colors.white.withOpacity(0.7),
             fontSize: isMobile ? 16 : 18,
             height: 1.7,
           ),
         ),
-        const SizedBox(height: 50),
-        _infoItem(Icons.email_outlined, 'Email', 'abdurrahmansadik02@gmail.com'),
-        _infoItem(Icons.location_on_outlined, 'Location', 'Kushtia, Bangladesh'),
-        _infoItem(Icons.access_time_outlined, 'Working Hours', 'Daily, 7:00 AM - 10:00 PM'),
         const SizedBox(height: 40),
+        _infoItem(
+            Icons.email_outlined, 'Email', 'abdurrahmansadik02@gmail.com'),
+        _infoItem(
+            Icons.location_on_outlined, 'Location', 'Kushtia, Bangladesh'),
+        _infoItem(Icons.access_time_outlined, 'Working Hours',
+            'Daily, 7:00 AM - 10:00 PM'),
+        const SizedBox(height: 30),
         const Text(
           'Connect with me:',
           style: TextStyle(
@@ -103,14 +143,30 @@ class _ContactSectionState extends State<ContactSection> {
             color: Colors.white,
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 18),
         Wrap(
           spacing: 15,
           runSpacing: 15,
           children: [
-            _socialBadge(Icons.facebook, 'Facebook', () => _launchUrl('https://www.facebook.com/abdurrahmansadik01/')),
-            _socialBadge(Icons.play_circle_outline, 'YouTube', () {}),
-            _socialBadge(Icons.chat_bubble_outline, 'WhatsApp', () => _launchUrl('https://wa.me/8801887160053')),
+            _socialBadge(
+              Icons.facebook,
+              'Facebook',
+              () => launchAppUrl(
+                  'https://www.facebook.com/abdurrahmansadik01/',
+                  context: context),
+            ),
+            _socialBadge(
+              Icons.code,
+              'GitHub',
+              () => launchAppUrl('https://github.com/dev-abdurrahman',
+                  context: context),
+            ),
+            _socialBadge(
+              Icons.chat_bubble_outline,
+              'WhatsApp',
+              () => launchAppUrl('https://wa.me/8801887160053',
+                  context: context),
+            ),
           ],
         ),
       ],
@@ -129,7 +185,8 @@ class _ContactSectionState extends State<ContactSection> {
             decoration: BoxDecoration(
               color: AppTheme.cardBg,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppTheme.primaryAccent.withOpacity(0.2)),
+              border:
+                  Border.all(color: AppTheme.primaryAccent.withOpacity(0.2)),
             ),
             child: Icon(icon, color: AppTheme.primaryAccent, size: 22),
           ),
@@ -140,7 +197,7 @@ class _ContactSectionState extends State<ContactSection> {
 
   Widget _infoItem(IconData icon, String label, String value) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 30),
+      padding: const EdgeInsets.only(bottom: 24),
       child: Row(
         children: [
           Container(
@@ -161,7 +218,6 @@ class _ContactSectionState extends State<ContactSection> {
                         color: Colors.white.withOpacity(0.5), fontSize: 13)),
                 const SizedBox(height: 4),
                 Text(value,
-                    textAlign: TextAlign.justify,
                     style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
@@ -175,7 +231,7 @@ class _ContactSectionState extends State<ContactSection> {
   }
 
   Widget _buildContactForm() {
-    bool isMobile = MediaQuery.of(context).size.width < 900;
+    final bool isMobile = MediaQuery.of(context).size.width < 900;
 
     return Form(
       key: _formKey,
@@ -184,23 +240,28 @@ class _ContactSectionState extends State<ContactSection> {
           isMobile
               ? Column(
                   children: [
-                    _textField('Your Name'),
+                    _textField('Your Name', controller: _nameController),
                     const SizedBox(height: 20),
-                    _textField('Email Address'),
+                    _textField('Email Address', controller: _emailController),
                   ],
                 )
               : Row(
                   children: [
-                    Expanded(child: _textField('Your Name')),
+                    Expanded(
+                        child: _textField('Your Name',
+                            controller: _nameController)),
                     const SizedBox(width: 20),
-                    Expanded(child: _textField('Email Address')),
+                    Expanded(
+                        child: _textField('Email Address',
+                            controller: _emailController)),
                   ],
                 ),
           const SizedBox(height: 20),
           DropdownButtonFormField<String>(
             value: _projectType,
             dropdownColor: AppTheme.cardBgSecondary,
-            icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppTheme.primaryAccent),
+            icon: const Icon(Icons.keyboard_arrow_down_rounded,
+                color: AppTheme.primaryAccent),
             style: const TextStyle(color: Colors.white, fontSize: 16),
             decoration: _inputDecoration('Project Type'),
             items: ['Website', 'Mobile App', 'UI/UX Design', 'Other']
@@ -209,8 +270,9 @@ class _ContactSectionState extends State<ContactSection> {
             onChanged: (val) => setState(() => _projectType = val!),
           ),
           const SizedBox(height: 20),
-          _textField('Detailed Message', maxLines: 5),
-          const SizedBox(height: 40),
+          _textField('Detailed Message',
+              controller: _messageController, maxLines: 5),
+          const SizedBox(height: 36),
           MouseRegion(
             onEnter: (_) => setState(() => _isSubmitHovered = true),
             onExit: (_) => setState(() => _isSubmitHovered = false),
@@ -218,26 +280,22 @@ class _ContactSectionState extends State<ContactSection> {
               duration: const Duration(milliseconds: 300),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
-                boxShadow: _isSubmitHovered ? [
-                  BoxShadow(
-                    color: AppTheme.primaryAccent.withOpacity(0.3),
-                    blurRadius: 20,
-                    offset: const Offset(0, 10),
-                  )
-                ] : [],
+                boxShadow: _isSubmitHovered
+                    ? [
+                        BoxShadow(
+                          color: AppTheme.primaryAccent.withOpacity(0.3),
+                          blurRadius: 20,
+                          offset: const Offset(0, 10),
+                        )
+                      ]
+                    : [],
               ),
               child: ElevatedButton(
-                onPressed: () {
-                  if (_formKey.currentState!.validate()) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Message Sent Successfully!')),
-                    );
-                  }
-                },
+                onPressed: _submitForm,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.primaryAccent,
                   foregroundColor: Colors.black,
-                  minimumSize: const Size(double.infinity, 65),
+                  minimumSize: const Size(double.infinity, 62),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12)),
                   elevation: 0,
@@ -263,13 +321,18 @@ class _ContactSectionState extends State<ContactSection> {
     );
   }
 
-  Widget _textField(String label, {int maxLines = 1}) {
+  Widget _textField(
+    String label, {
+    required TextEditingController controller,
+    int maxLines = 1,
+  }) {
     return TextFormField(
+      controller: controller,
       maxLines: maxLines,
       style: const TextStyle(color: Colors.white),
       decoration: _inputDecoration(label),
       validator: (val) =>
-          val == null || val.isEmpty ? 'Please enter your $label' : null,
+          val == null || val.trim().isEmpty ? 'Please enter your $label' : null,
     );
   }
 
@@ -280,7 +343,8 @@ class _ContactSectionState extends State<ContactSection> {
       floatingLabelStyle: const TextStyle(color: AppTheme.primaryAccent),
       filled: true,
       fillColor: AppTheme.cardBgSecondary.withOpacity(0.5),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+      contentPadding:
+          const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: Colors.white.withOpacity(0.05)),

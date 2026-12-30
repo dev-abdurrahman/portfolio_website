@@ -7,8 +7,10 @@ class ServicesSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    bool isMobile = MediaQuery.of(context).size.width < 900;
-    bool isTablet = MediaQuery.of(context).size.width < 1200 && MediaQuery.of(context).size.width >= 900;
+    final double width = MediaQuery.of(context).size.width;
+    final bool isMobile = width < 900;
+    final bool isTablet = width < 1200 && width >= 900;
+    final cards = _getServiceCards();
 
     return Container(
       padding: EdgeInsets.symmetric(
@@ -32,23 +34,27 @@ class ServicesSection extends StatelessWidget {
           ),
           const SizedBox(height: 15),
           Text('My Services',
-              style: AppTheme.headingStyle.copyWith(fontSize: isMobile ? 32 : 48)),
-          const SizedBox(height: 80),
-          // Using a more flexible layout for mobile, and grid for desktop
-          isMobile
-              ? Column(
-                  children: _getServiceCards(),
-                )
-              : GridView.count(
-                  crossAxisCount: isTablet ? 2 : 3,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: 30,
-                  crossAxisSpacing: 30,
-                  // Taller aspect ratio to prevent bottom overflow
-                  childAspectRatio: isTablet ? 0.75 : 0.65,
-                  children: _getServiceCards(),
-                ),
+              style:
+                  AppTheme.headingStyle.copyWith(fontSize: isMobile ? 32 : 48)),
+          const SizedBox(height: 60),
+          if (isMobile)
+            Column(children: cards)
+          else
+            LayoutBuilder(
+              builder: (context, constraints) {
+                const double spacing = 30;
+                final int cols = isTablet ? 2 : 3;
+                final double cardWidth =
+                    (constraints.maxWidth - spacing * (cols - 1)) / cols;
+                return Wrap(
+                  spacing: spacing,
+                  runSpacing: spacing,
+                  children: cards
+                      .map((card) => SizedBox(width: cardWidth, child: card))
+                      .toList(),
+                );
+              },
+            ),
         ],
       ),
     );
@@ -57,7 +63,7 @@ class ServicesSection extends StatelessWidget {
   List<Widget> _getServiceCards() {
     return const [
       ServiceCard(
-        icon: Icons.code, // Better for development context
+        icon: Icons.code,
         title: 'WordPress Development',
         description:
             'Custom themes, plugins, and high-converting WooCommerce stores tailored for your business.',
@@ -79,7 +85,7 @@ class ServicesSection extends StatelessWidget {
         ],
       ),
       ServiceCard(
-        icon: Icons.auto_fix_high, // Better for maintenance/support context
+        icon: Icons.auto_fix_high,
         title: 'Maintenance & Support',
         description:
             'Keep your digital products online, updated, and blazing fast with 24/7 expert monitoring.',
@@ -116,15 +122,15 @@ class _ServiceCardState extends State<ServiceCard> {
 
   @override
   Widget build(BuildContext context) {
-    bool isMobile = MediaQuery.of(context).size.width < 900;
+    final bool isMobile = MediaQuery.of(context).size.width < 900;
 
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
-        margin: isMobile ? const EdgeInsets.only(bottom: 30) : EdgeInsets.zero,
-        padding: const EdgeInsets.all(35),
+        margin: isMobile ? const EdgeInsets.only(bottom: 24) : EdgeInsets.zero,
+        padding: const EdgeInsets.all(32),
         decoration: BoxDecoration(
           color: AppTheme.cardBgSecondary,
           borderRadius: BorderRadius.circular(25),
@@ -145,9 +151,9 @@ class _ServiceCardState extends State<ServiceCard> {
           ],
         ),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Icon with Glow Backdrop
             AnimatedContainer(
               duration: const Duration(milliseconds: 300),
               padding: const EdgeInsets.all(18),
@@ -156,19 +162,21 @@ class _ServiceCardState extends State<ServiceCard> {
                     ? AppTheme.primaryAccent
                     : AppTheme.primaryAccent.withOpacity(0.1),
                 shape: BoxShape.circle,
-                boxShadow: _isHovered ? [
-                  BoxShadow(
-                    color: AppTheme.primaryAccent.withOpacity(0.4),
-                    blurRadius: 20,
-                    spreadRadius: 2,
-                  )
-                ] : [],
+                boxShadow: _isHovered
+                    ? [
+                        BoxShadow(
+                          color: AppTheme.primaryAccent.withOpacity(0.4),
+                          blurRadius: 20,
+                          spreadRadius: 2,
+                        )
+                      ]
+                    : [],
               ),
               child: Icon(widget.icon,
                   color: _isHovered ? Colors.black : AppTheme.primaryAccent,
                   size: 32),
             ),
-            const SizedBox(height: 30),
+            const SizedBox(height: 26),
             Text(
               widget.title,
               style: const TextStyle(
@@ -176,38 +184,43 @@ class _ServiceCardState extends State<ServiceCard> {
                   fontWeight: FontWeight.bold,
                   letterSpacing: -0.5),
             ),
-            const SizedBox(height: 15),
+            const SizedBox(height: 14),
             Text(
               widget.description,
-              textAlign: TextAlign.justify,
               style: TextStyle(
-                  color: Colors.white.withOpacity(0.7),
+                  color: Colors.white.withOpacity(0.75),
                   fontSize: 15,
                   height: 1.5),
             ),
-            const SizedBox(height: 30),
+            const SizedBox(height: 26),
             const Divider(color: Colors.white10, height: 1),
-            const SizedBox(height: 25),
-            ...widget.bullets.map((bullet) => Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start, // FIXED: Align to start
-                    children: [
-                      const Padding(
-                        padding: EdgeInsets.only(top: 2),
-                        child: Icon(Icons.check_circle,
-                            color: AppTheme.primaryAccent, size: 16),
+            const SizedBox(height: 22),
+            ...widget.bullets.map(
+              (bullet) => Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.only(top: 2),
+                      child: Icon(Icons.check_circle,
+                          color: AppTheme.primaryAccent, size: 16),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        bullet,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.white.withOpacity(0.9),
+                          height: 1.4,
+                        ),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                          child: Text(bullet,
-                              style: TextStyle(
-                                  fontSize: 14,
-                                  color: Colors.white.withOpacity(0.9),
-                                  height: 1.4))),
-                    ],
-                  ),
-                )),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ),

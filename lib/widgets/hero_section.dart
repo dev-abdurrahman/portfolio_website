@@ -3,7 +3,10 @@ import 'package:animated_text_kit/animated_text_kit.dart';
 import '../theme/app_theme.dart';
 
 class HeroSection extends StatefulWidget {
-  const HeroSection({super.key});
+  final VoidCallback? onViewWork;
+  final VoidCallback? onHireMe;
+
+  const HeroSection({super.key, this.onViewWork, this.onHireMe});
 
   @override
   State<HeroSection> createState() => _HeroSectionState();
@@ -14,23 +17,23 @@ class _HeroSectionState extends State<HeroSection> {
 
   @override
   Widget build(BuildContext context) {
-    bool isMobile = MediaQuery.of(context).size.width < 900;
+    final bool isMobile = MediaQuery.of(context).size.width < 900;
 
     return Container(
       width: double.infinity,
       padding: EdgeInsets.only(
         left: isMobile ? 20 : 100,
         right: isMobile ? 20 : 100,
-        top: isMobile ? 100 : 140,
+        top: isMobile ? 105 : 140,
         bottom: isMobile ? 60 : 120,
       ),
       child: isMobile
           ? Column(
               children: [
                 _buildHeroHeader(true),
-                const SizedBox(height: 50),
+                const SizedBox(height: 45),
                 _buildProfileImage(true),
-                const SizedBox(height: 50),
+                const SizedBox(height: 45),
                 _buildHeroDetails(true),
               ],
             )
@@ -56,7 +59,8 @@ class _HeroSectionState extends State<HeroSection> {
 
   Widget _buildHeroHeader(bool isMobile) {
     return Column(
-      crossAxisAlignment: isMobile ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+      crossAxisAlignment:
+          isMobile ? CrossAxisAlignment.center : CrossAxisAlignment.start,
       children: [
         _statusBadge(),
         const SizedBox(height: 25),
@@ -72,11 +76,10 @@ class _HeroSectionState extends State<HeroSection> {
         SizedBox(
           height: 45,
           child: DefaultTextStyle(
-            style: TextStyle(
+            style: AppTheme.headingStyle.copyWith(
               fontSize: isMobile ? 22 : 28,
               color: AppTheme.primaryAccent,
               fontWeight: FontWeight.bold,
-              fontFamily: 'Poppins',
             ),
             child: AnimatedTextKit(
               repeatForever: true,
@@ -94,35 +97,36 @@ class _HeroSectionState extends State<HeroSection> {
 
   Widget _buildHeroDetails(bool isMobile) {
     return Column(
-      crossAxisAlignment: isMobile ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+      crossAxisAlignment:
+          isMobile ? CrossAxisAlignment.center : CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 25),
         Text(
           'Building high-performance digital solutions from Bangladesh. We specialize in crafting seamless user experiences across web and mobile platforms.',
-          textAlign: isMobile ? TextAlign.center : TextAlign.justify,
+          textAlign: isMobile ? TextAlign.center : TextAlign.start,
           style: TextStyle(
             color: Colors.white.withOpacity(0.8),
             fontSize: isMobile ? 16 : 18,
             height: 1.7,
           ),
         ),
-        const SizedBox(height: 50),
+        const SizedBox(height: 45),
         Wrap(
           alignment: isMobile ? WrapAlignment.center : WrapAlignment.start,
           spacing: 20,
           runSpacing: 20,
           children: [
-            _primaryButton('View Work'),
-            _secondaryButton('Hire Me'),
+            _primaryButton('View Work', widget.onViewWork),
+            _secondaryButton('Hire Me', widget.onHireMe),
           ],
         ),
       ],
     );
   }
 
-  Widget _primaryButton(String label) {
+  Widget _primaryButton(String label, VoidCallback? onPressed) {
     return ElevatedButton(
-      onPressed: () {},
+      onPressed: onPressed,
       style: ElevatedButton.styleFrom(
         backgroundColor: AppTheme.primaryAccent,
         foregroundColor: Colors.black,
@@ -131,24 +135,27 @@ class _HeroSectionState extends State<HeroSection> {
         elevation: 10,
         shadowColor: AppTheme.primaryAccent.withOpacity(0.3),
       ),
-      child: Text(label, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+      child: Text(label,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
     );
   }
 
-  Widget _secondaryButton(String label) {
+  Widget _secondaryButton(String label, VoidCallback? onPressed) {
     return OutlinedButton(
-      onPressed: () {},
+      onPressed: onPressed,
       style: OutlinedButton.styleFrom(
         side: BorderSide(color: Colors.white.withOpacity(0.5), width: 2),
         padding: const EdgeInsets.symmetric(horizontal: 35, vertical: 22),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
-      child: Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+      child: Text(label,
+          style: const TextStyle(
+              color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
     );
   }
 
   Widget _buildProfileImage(bool isMobile) {
-    double size = isMobile ? 260 : 340;
+    final double size = isMobile ? 260 : 340;
     return Center(
       child: MouseRegion(
         onEnter: (_) => setState(() => _isHovered = true),
@@ -156,7 +163,6 @@ class _HeroSectionState extends State<HeroSection> {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            // Simplified background for mobile to avoid overflow
             AnimatedContainer(
               duration: const Duration(milliseconds: 300),
               width: size,
@@ -167,7 +173,8 @@ class _HeroSectionState extends State<HeroSection> {
                 border: Border.all(color: Colors.white.withOpacity(0.05)),
                 boxShadow: [
                   BoxShadow(
-                    color: AppTheme.primaryAccent.withOpacity(_isHovered ? 0.4 : 0.1),
+                    color: AppTheme.primaryAccent
+                        .withOpacity(_isHovered ? 0.4 : 0.1),
                     blurRadius: 40,
                     spreadRadius: 2,
                   ),
@@ -182,7 +189,6 @@ class _HeroSectionState extends State<HeroSection> {
                 ),
               ),
             ),
-            // Badge placed inside to prevent overflow
             Positioned(
               bottom: 15,
               child: _badge('5+ Years Experience'),
@@ -201,7 +207,9 @@ class _HeroSectionState extends State<HeroSection> {
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: AppTheme.primaryAccent.withOpacity(0.5)),
       ),
-      child: Text(text, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.white)),
+      child: Text(text,
+          style: const TextStyle(
+              fontWeight: FontWeight.bold, fontSize: 12, color: Colors.white)),
     );
   }
 
@@ -219,11 +227,15 @@ class _HeroSectionState extends State<HeroSection> {
           Container(
             width: 8,
             height: 8,
-            decoration: const BoxDecoration(color: Colors.green, shape: BoxShape.circle),
+            decoration: const BoxDecoration(
+                color: Colors.green, shape: BoxShape.circle),
           ),
           const SizedBox(width: 10),
-          const Text('Available for Projects', 
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white)),
+          const Text('Available for Projects',
+              style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white)),
         ],
       ),
     );

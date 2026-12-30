@@ -4,7 +4,9 @@ import '../theme/app_theme.dart';
 import 'project_card.dart';
 
 class PortfolioSection extends StatefulWidget {
-  const PortfolioSection({super.key});
+  final VoidCallback? onOpenMyApps;
+
+  const PortfolioSection({super.key, this.onOpenMyApps});
 
   @override
   State<PortfolioSection> createState() => _PortfolioSectionState();
@@ -15,12 +17,10 @@ class _PortfolioSectionState extends State<PortfolioSection> {
 
   @override
   Widget build(BuildContext context) {
-    bool isMobile = MediaQuery.of(context).size.width < 900;
+    final bool isMobile = MediaQuery.of(context).size.width < 900;
 
-    List<ProjectModel> filteredProjects = projects.where((p) {
-      // Only show popular apps in the Work section
+    final List<ProjectModel> filteredProjects = projects.where((p) {
       if (p.type == ProjectType.app && !p.isPopular) return false;
-      
       if (_selectedFilter == 'All') return true;
       if (_selectedFilter == 'Websites') return p.type == ProjectType.website;
       if (_selectedFilter == 'Apps') return p.type == ProjectType.app;
@@ -44,53 +44,81 @@ class _PortfolioSectionState extends State<PortfolioSection> {
             ),
           ),
           const SizedBox(height: 15),
-          Text('My Portfolio', style: AppTheme.headingStyle.copyWith(fontSize: isMobile ? 32 : 48)),
-          const SizedBox(height: 60),
-          // Interactive Tab Bar
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          Text('My Portfolio',
+              style:
+                  AppTheme.headingStyle.copyWith(fontSize: isMobile ? 32 : 48)),
+          const SizedBox(height: 45),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
             children: ['All', 'Websites', 'Apps']
-                .map((filter) => _filterTab(filter))
+                .map((filter) => _filterTab(filter, isMobile))
                 .toList(),
           ),
-          const SizedBox(height: 60),
-          // Mobile: Column of cards (natural height), Desktop: GridView with fixed aspect ratio
+          const SizedBox(height: 50),
           if (isMobile)
             Column(
               children: filteredProjects.asMap().entries.map((entry) {
                 return Padding(
                   padding: EdgeInsets.only(
-                    bottom: entry.key < filteredProjects.length - 1 ? 30 : 0,
+                    bottom: entry.key < filteredProjects.length - 1 ? 24 : 0,
                   ),
                   child: ProjectCard(project: entry.value),
                 );
               }).toList(),
             )
           else
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 30,
-                mainAxisSpacing: 30,
-                childAspectRatio: 1.1,
-              ),
-              itemCount: filteredProjects.length,
-              itemBuilder: (context, index) {
-                return ProjectCard(project: filteredProjects[index]);
+            LayoutBuilder(
+              builder: (context, constraints) {
+                const double spacing = 30;
+                final double cardWidth = (constraints.maxWidth - spacing) / 2;
+                return Wrap(
+                  spacing: spacing,
+                  runSpacing: spacing,
+                  children: filteredProjects.map((project) {
+                    return SizedBox(
+                      width: cardWidth,
+                      child: ProjectCard(project: project),
+                    );
+                  }).toList(),
+                );
               },
             ),
+          if (widget.onOpenMyApps != null) ...[
+            const SizedBox(height: 45),
+            OutlinedButton.icon(
+              onPressed: widget.onOpenMyApps,
+              icon: const Icon(Icons.shop_two_outlined,
+                  color: AppTheme.primaryAccent),
+              label: const Text(
+                'Browse All Apps & Download APKs',
+                style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15),
+              ),
+              style: OutlinedButton.styleFrom(
+                side: BorderSide(
+                    color: AppTheme.primaryAccent.withOpacity(0.6), width: 1.5),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 28, vertical: 18),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
+              ),
+            ),
+          ],
         ],
       ),
     );
   }
 
-  Widget _filterTab(String label) {
-    bool isActive = _selectedFilter == label;
+  Widget _filterTab(String label, bool isMobile) {
+    final bool isActive = _selectedFilter == label;
     return _HoverableTab(
       label: label,
       isActive: isActive,
+      isMobile: isMobile,
       onTap: () => setState(() => _selectedFilter = label),
     );
   }
@@ -99,11 +127,13 @@ class _PortfolioSectionState extends State<PortfolioSection> {
 class _HoverableTab extends StatefulWidget {
   final String label;
   final bool isActive;
+  final bool isMobile;
   final VoidCallback onTap;
 
   const _HoverableTab({
     required this.label,
     required this.isActive,
+    required this.isMobile,
     required this.onTap,
   });
 
@@ -119,17 +149,21 @@ class _HoverableTabState extends State<_HoverableTab> {
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
+      cursor: SystemMouseCursors.click,
       child: GestureDetector(
         onTap: widget.onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
-          padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 12),
+          duration: const Duration(milliseconds: 250),
+          padding: EdgeInsets.symmetric(
+              horizontal: widget.isMobile ? 20 : 30, vertical: 12),
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
-                color: widget.isActive 
-                    ? AppTheme.primaryAccent 
-                    : (_isHovered ? AppTheme.primaryAccent.withOpacity(0.5) : Colors.transparent),
+                color: widget.isActive
+                    ? AppTheme.primaryAccent
+                    : (_isHovered
+                        ? AppTheme.primaryAccent.withOpacity(0.5)
+                        : Colors.transparent),
                 width: 2,
               ),
             ),
@@ -137,8 +171,8 @@ class _HoverableTabState extends State<_HoverableTab> {
           child: Text(
             widget.label,
             style: TextStyle(
-              color: widget.isActive 
-                  ? AppTheme.primaryAccent 
+              color: widget.isActive
+                  ? AppTheme.primaryAccent
                   : (_isHovered ? Colors.white : Colors.white60),
               fontWeight: widget.isActive ? FontWeight.bold : FontWeight.w500,
               fontSize: 16,

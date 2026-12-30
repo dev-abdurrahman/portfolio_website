@@ -189,8 +189,8 @@ class _AboutSectionState extends State<AboutSection> {
             ),
             // Floating Developer Badge (Top Right)
             Positioned(
-              top: -10,
-              right: -10,
+              top: isMobile ? 8 : -10,
+              right: isMobile ? 8 : -10,
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 400),
                 padding: const EdgeInsets.all(12),
@@ -210,7 +210,7 @@ class _AboutSectionState extends State<AboutSection> {
             // Experience Badge (Bottom Left)
             Positioned(
               bottom: 20,
-              left: -20,
+              left: isMobile ? 8 : -20,
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                 decoration: BoxDecoration(

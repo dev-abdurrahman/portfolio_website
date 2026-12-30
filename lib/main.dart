@@ -67,6 +67,12 @@ class _MainScreenState extends State<MainScreen> {
     });
   }
 
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
   void _scrollToSection(GlobalKey key) {
     final context = key.currentContext;
     if (context != null) {
@@ -78,9 +84,25 @@ class _MainScreenState extends State<MainScreen> {
     }
   }
 
+  void _handleNavTap(int index) {
+    if (index == 0) _scrollToSection(_homeKey);
+    if (index == 1) _scrollToSection(_aboutKey);
+    if (index == 2) _scrollToSection(_servicesKey);
+    if (index == 3) _scrollToSection(_workKey);
+    if (index == 4) _scrollToSection(_contactKey);
+    if (index == 5) _openMyApps();
+  }
+
+  void _openMyApps() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const MyAppsPage()),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    bool isMobile = MediaQuery.of(context).size.width < 900;
+    final bool isMobile = MediaQuery.of(context).size.width < 900;
 
     return Scaffold(
       endDrawer: isMobile ? _buildDrawer() : null,
@@ -91,14 +113,21 @@ class _MainScreenState extends State<MainScreen> {
               controller: _scrollController,
               physics: const ClampingScrollPhysics(),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch, // Ensure sections fill width
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  HeroSection(key: _homeKey),
+                  HeroSection(
+                    key: _homeKey,
+                    onViewWork: () => _scrollToSection(_workKey),
+                    onHireMe: () => _scrollToSection(_contactKey),
+                  ),
                   AboutSection(key: _aboutKey),
                   ServicesSection(key: _servicesKey),
-                  PortfolioSection(key: _workKey),
+                  PortfolioSection(
+                    key: _workKey,
+                    onOpenMyApps: _openMyApps,
+                  ),
                   ContactSection(key: _contactKey),
-                  const Footer(),
+                  Footer(onNavTap: _handleNavTap),
                 ],
               ),
             ),
@@ -109,19 +138,7 @@ class _MainScreenState extends State<MainScreen> {
             right: 0,
             child: Navbar(
               isScrolled: _isScrolled,
-              onNavTap: (index) {
-                if (index == 0) _scrollToSection(_homeKey);
-                if (index == 1) _scrollToSection(_aboutKey);
-                if (index == 2) _scrollToSection(_servicesKey);
-                if (index == 3) _scrollToSection(_workKey);
-                if (index == 4) _scrollToSection(_contactKey);
-                if (index == 5) {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => const MyAppsPage()),
-                  );
-                }
-              },
+              onNavTap: _handleNavTap,
             ),
           ),
         ],
@@ -145,7 +162,10 @@ class _MainScreenState extends State<MainScreen> {
                     style: AppTheme.headingStyle.copyWith(fontSize: 20),
                   ),
                   const SizedBox(height: 5),
-                  const Text('Developer Portfolio', style: TextStyle(color: AppTheme.textMuted, fontSize: 12)),
+                  const Text(
+                    'Developer Portfolio',
+                    style: TextStyle(color: AppTheme.textMuted, fontSize: 12),
+                  ),
                 ],
               ),
             ),
@@ -155,6 +175,7 @@ class _MainScreenState extends State<MainScreen> {
           _drawerItem('Services', 2, Icons.work_outline),
           _drawerItem('Work', 3, Icons.palette_outlined),
           _drawerItem('My Apps', 5, Icons.shop_two_outlined),
+          _drawerItem('Contact', 4, Icons.mail_outline),
         ],
       ),
     );
@@ -166,17 +187,7 @@ class _MainScreenState extends State<MainScreen> {
       title: Text(title, style: const TextStyle(color: Colors.white)),
       onTap: () {
         Navigator.pop(context);
-        if (index == 0) _scrollToSection(_homeKey);
-        if (index == 1) _scrollToSection(_aboutKey);
-        if (index == 2) _scrollToSection(_servicesKey);
-        if (index == 3) _scrollToSection(_workKey);
-        if (index == 4) _scrollToSection(_contactKey);
-        if (index == 5) {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const MyAppsPage()),
-          );
-        }
+        _handleNavTap(index);
       },
     );
   }
